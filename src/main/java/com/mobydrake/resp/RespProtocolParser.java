@@ -1,6 +1,5 @@
-package com.mobydrake.parser;
+package com.mobydrake.resp;
 
-import com.mobydrake.resp.RespValue;
 import com.mobydrake.resp.RespValue.ArrayResp;
 import com.mobydrake.resp.RespValue.BulkStringResp;
 import com.mobydrake.resp.RespValue.IntResp;

@@ -1,35 +1,37 @@
 package com.mobydrake;
 
-import com.mobydrake.resp.RespValue;
-import com.mobydrake.resp.RespValue.BulkStringResp;
-
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public sealed interface Command {
 
-    record PING(RespValue value) implements Command {
+    record ERR(String message) implements Command {}
 
-        private static final RespValue.StringResp VALUE = new RespValue.StringResp("PONG");
+    record PING(String value) implements Command {
+
+        private static final String VALUE = "PONG";
 
         public PING() {
             this(VALUE);
         }
     }
 
-    record ECHO(BulkStringResp value) implements Command {
+    record ECHO(String value) implements Command {
     }
 
-    record SET(BulkStringResp key,
-               BulkStringResp value,
+    record SET(String key,
+               String value,
                Argument argument) implements Command {
 
-        enum Args {
+        public record Argument(SET.Expiry expiry, Integer value) {}
+
+        public enum Expiry {
             EX(TimeUnit.SECONDS),
             PX(TimeUnit.MILLISECONDS);
 
             private final TimeUnit timeUnit;
 
-            Args(TimeUnit timeUnit) {
+            Expiry(TimeUnit timeUnit) {
                 this.timeUnit = timeUnit;
             }
 
@@ -39,10 +41,13 @@ public sealed interface Command {
         }
     }
 
-    record GET(BulkStringResp key) implements Command {
+    record GET(String key) implements Command {
     }
 
-    record Argument(String name, Integer value) {
+    record RPUSH(String key, List<String> elements) implements Command {}
 
-    }
+    record LRANGE(String listName,
+                  int startIndex,
+                  int stopIndex) implements Command {}
+
 }

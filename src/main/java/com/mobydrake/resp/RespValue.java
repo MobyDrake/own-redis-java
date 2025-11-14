@@ -6,8 +6,6 @@ import java.util.stream.Collectors;
 
 public sealed interface RespValue {
 
-    String valueToString();
-
     String convertToRespString();
 
     default byte[] covertToRespBytes() {
@@ -15,22 +13,14 @@ public sealed interface RespValue {
     }
 
     record IntResp(long value) implements RespValue {
-        @Override
-        public String valueToString() {
-            return String.valueOf(value);
-        }
 
         @Override
         public String convertToRespString() {
-            return ":" + value;
+            return ":" + value + "\r\n";
         }
     }
 
     record StringResp(String value) implements RespValue {
-        @Override
-        public String valueToString() {
-            return value;
-        }
 
         @Override
         public String convertToRespString() {
@@ -39,22 +29,16 @@ public sealed interface RespValue {
     }
 
     record BulkStringResp(String value) implements RespValue {
-        @Override
-        public String valueToString() {
-            return value;
-        }
 
         @Override
         public String convertToRespString() {
-            return "$%d\r\n%s\r\n".formatted(value.length(), value);
+            return value != null
+                    ? "$%d\r\n%s\r\n".formatted(value.length(), value)
+                    : "$-1\r\n";
         }
     }
 
     record ArrayResp(List<RespValue> value) implements RespValue {
-
-        public String valueToString() {
-            return value.stream().map(RespValue::valueToString).collect(Collectors.joining("\r\n"));
-        }
 
         @Override
         public String convertToRespString() {
@@ -64,16 +48,21 @@ public sealed interface RespValue {
 
     record NullResp() implements RespValue {
 
-        private static final String VALUE = "_";
-
         @Override
-        public String valueToString() {
-            return VALUE;
+        public String convertToRespString() {
+            return "_\r\n";
+        }
+    }
+
+    record ErrResp(String message) implements RespValue {
+
+        public ErrResp(String message) {
+            this.message = "ERR " + message;
         }
 
         @Override
         public String convertToRespString() {
-            return "_\r\n";
+            return "-" + message + "\r\n";
         }
     }
 }
