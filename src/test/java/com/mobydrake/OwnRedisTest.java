@@ -280,4 +280,86 @@ public class OwnRedisTest {
         assertThat(actualValue).isEqualTo(expected.convertToRespString());
     }
 
+    @Test
+    public void whenLRANGEWhenNegativeIndexThenElements() throws IOException {
+        OwnRedis ownRedis = new OwnRedis();
+        Socket socket = Mockito.mock(Socket.class);
+
+        final String listName = "myList";
+        final List<String> elements = List.of("a", "b", "c", "d", "e");
+        final RespValue expectedElementCount = new RespValue.IntResp(elements.size());
+
+        String elementsStr = elements.stream()
+                .map(s -> "\"" + s + "\"")
+                .collect(Collectors.joining(" "));
+        String inputData = "RPUSH " + listName + " " + elementsStr;
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ByteArrayInputStream in = new ByteArrayInputStream(inputData.getBytes());
+
+        Mockito.when(socket.getOutputStream()).thenReturn(out);
+        Mockito.when(socket.getInputStream()).thenReturn(in);
+
+        ownRedis.handledClient(socket);
+        String elementCount = out.toString();
+        assertThat(elementCount).isEqualTo(expectedElementCount.convertToRespString());
+
+        inputData = "LRANGE %s %d %d".formatted(listName, 2, -1);
+
+        out = new ByteArrayOutputStream();
+        in = new ByteArrayInputStream(inputData.getBytes());
+
+        Mockito.when(socket.getOutputStream()).thenReturn(out);
+        Mockito.when(socket.getInputStream()).thenReturn(in);
+
+        ownRedis.handledClient(socket);
+
+        String actualValue = out.toString();
+        List<RespValue> respValues = elements.subList(2, elements.size()).stream()
+                .map(RespValue.BulkStringResp::new)
+                .collect(Collectors.toUnmodifiableList());
+        RespValue.ArrayResp expected = new RespValue.ArrayResp(respValues);
+        assertThat(actualValue).isEqualTo(expected.convertToRespString());
+    }
+
+    @Test
+    public void whenLRANGEWhenTwoNegativeIndexThenElements() throws IOException {
+        OwnRedis ownRedis = new OwnRedis();
+        Socket socket = Mockito.mock(Socket.class);
+
+        final String listName = "myList";
+        final List<String> elements = List.of("a", "b", "c", "d", "e");
+        final RespValue expectedElementCount = new RespValue.IntResp(elements.size());
+
+        String elementsStr = elements.stream()
+                .map(s -> "\"" + s + "\"")
+                .collect(Collectors.joining(" "));
+        String inputData = "RPUSH " + listName + " " + elementsStr;
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ByteArrayInputStream in = new ByteArrayInputStream(inputData.getBytes());
+
+        Mockito.when(socket.getOutputStream()).thenReturn(out);
+        Mockito.when(socket.getInputStream()).thenReturn(in);
+
+        ownRedis.handledClient(socket);
+        String elementCount = out.toString();
+        assertThat(elementCount).isEqualTo(expectedElementCount.convertToRespString());
+
+        inputData = "LRANGE %s %d %d".formatted(listName, -2, -1);
+
+        out = new ByteArrayOutputStream();
+        in = new ByteArrayInputStream(inputData.getBytes());
+
+        Mockito.when(socket.getOutputStream()).thenReturn(out);
+        Mockito.when(socket.getInputStream()).thenReturn(in);
+
+        ownRedis.handledClient(socket);
+
+        String actualValue = out.toString();
+        List<RespValue> respValues = elements.subList(elements.size() - 2, elements.size()).stream()
+                .map(RespValue.BulkStringResp::new)
+                .collect(Collectors.toUnmodifiableList());
+        RespValue.ArrayResp expected = new RespValue.ArrayResp(respValues);
+        assertThat(actualValue).isEqualTo(expected.convertToRespString());
+    }
+
 }

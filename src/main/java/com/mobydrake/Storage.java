@@ -53,12 +53,26 @@ public class Storage {
             return List.of();
         }
         List<String> list = listByKey.get(listName);
-        if (list.size() < startIndex) {
+        int start = getIndex(startIndex, list.size());
+        int end = Math.min(getIndex(stopIndex, list.size()), list.size());
+        if (list.size() < start) {
             return List.of();
         }
-        int endIndex = Math.min(stopIndex, list.size());
-        return IntStream.rangeClosed(startIndex, endIndex)
+        return IntStream.rangeClosed(start, end)
                 .mapToObj(list::get)
                 .collect(Collectors.toList());
+    }
+
+    private int getIndex(int index, int listSize) {
+        int resultIndex;
+        if (Math.abs(index) > listSize) {
+            resultIndex = 0;
+        } else if (index < 0) {
+            resultIndex = listSize - Math.abs(index);
+        } else {
+            resultIndex = index;
+        }
+
+        return resultIndex;
     }
 }
