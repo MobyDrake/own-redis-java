@@ -16,8 +16,7 @@ public sealed interface Command {
         }
     }
 
-    record ECHO(String value) implements Command {
-    }
+    record ECHO(String value) implements Command {}
 
     record SET(String key,
                String value,
@@ -44,10 +43,12 @@ public sealed interface Command {
     record GET(String key) implements Command {
     }
 
-    record RPUSH(String key, List<String> elements) implements Command {}
+    record RPUSH(String listName, List<String> inputElements) implements Command {}
 
     record LRANGE(String listName,
                   int startIndex,
                   int stopIndex) implements Command {}
+
+    record LPUSH(String listName, List<String> inputElements) implements Command {}
 
 }

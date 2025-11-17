@@ -22,7 +22,7 @@ public class CommandParser {
     }
 
     private Command getCommand(CommandType type, List<String> args) {
-        Command command = null;
+        Command command;
         switch (type) {
             case PING -> command = new Command.PING();
             case ECHO -> {
@@ -44,8 +44,21 @@ public class CommandParser {
             case LRANGE -> {
                 command = getLrangeCommand(args);
             }
+            case LPUSH -> {
+                command = getLpushCommand(args);
+            }
+            default -> command = new Command.ERR("Unsupported command");
         }
         return command;
+    }
+
+    private Command getLpushCommand(List<String> args) {
+        if (args.size() < 2) {
+            return new Command.ERR("Syntax error: incorrect args count");
+        }
+        String key = args.getFirst();
+        List<String> elements = args.stream().skip(1).toList();
+        return new Command.LPUSH(key, elements);
     }
 
     private Command getSetCommand(List<String> args) {
@@ -127,7 +140,8 @@ public class CommandParser {
         SET,
         GET,
         RPUSH,
-        LRANGE;
+        LRANGE,
+        LPUSH;
 
         static Optional<CommandType> getByName(String name) {
             String str = name.toUpperCase();

@@ -9,8 +9,11 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 public class OwnRedis {
@@ -73,7 +76,7 @@ public class OwnRedis {
             case Command.ECHO(String value) -> {
                 response = new RespValue.BulkStringResp(value);
             }
-            case Command.SET(String key, String value, Command.SET.Argument argument)-> {
+            case Command.SET(String key, String value, Command.SET.Argument argument) -> {
                 if (argument != null) {
                     storage.set(key, value, argument.expiry().getTimeUnit(), argument.value());
                 } else {
@@ -95,6 +98,19 @@ public class OwnRedis {
                         .map(RespValue.BulkStringResp::new)
                         .collect(Collectors.toList());
                 response = new RespValue.ArrayResp(list);
+            }
+            case Command.LPUSH(String listName, List<String> inputElements) -> {
+                Deque<String> elements = inputElements.stream()
+                        .collect(Collector.of(
+                                ArrayDeque::new,
+                                ArrayDeque::addFirst,
+                                (accumulator, result) -> {
+                                    result.addAll(accumulator);
+                                    return result;
+                                }
+                        ));
+                int listSize = storage.putList(listName, elements.stream().toList());
+                response = new RespValue.IntResp(listSize);
             }
         }
         return response;
