@@ -1,7 +1,11 @@
 package com.mobydrake;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -10,7 +14,7 @@ public class Storage {
 
     private final Map<String, String> storage = new HashMap<>();
     private final Map<String, LocalDateTime> dataByExpire = new HashMap<>();
-    private final Map<String, List<String>> listByKey = new HashMap<>();
+    private final Map<String, LinkedList<String>> listByKey = new HashMap<>();
 
     public void set(String key, String value) {
         storage.put(key, value);
@@ -38,14 +42,37 @@ public class Storage {
         return data;
     }
 
-    public int putList(String key, List<String> elements) {
-        List<String> list = listByKey.computeIfAbsent(key, _ -> new ArrayList<>());
-        list.addAll(elements);
-        return list.size();
+    /**
+     * Added elements at the end list
+     * @param listName name of list
+     * @param elements elements ad
+     * @return current count of elements
+     */
+    public int putList(String listName, List<String> elements) {
+        Deque<String> deque = listByKey.computeIfAbsent(listName, _ -> new LinkedList<>());
+        deque.addAll(elements);
+        return deque.size();
     }
 
-    public List<String> getList(String key) {
-        return listByKey.get(key);
+    /**
+     * Added elements at the start list
+     * @param listName name of list
+     * @param elements elements ad
+     * @return current count of elements
+     */
+    public int pushList(String listName, List<String> elements) {
+        Deque<String> deque = listByKey.computeIfAbsent(listName, _ -> new LinkedList<>());
+        elements.forEach(deque::push);
+        return deque.size();
+    }
+
+    /**
+     * Get list by name
+     * @param listName name of list
+     * @return Unmodifiable list
+     */
+    public List<String> getList(String listName) {
+        return listByKey.get(listName);
     }
 
     public List<String> getList(String listName, int startIndex, int stopIndex) {

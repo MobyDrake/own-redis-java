@@ -1,17 +1,23 @@
 package com.mobydrake;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
 
 class StorageTest {
 
+    private Storage storage;
+
+    @BeforeEach
+    void setUp() {
+        storage = new Storage();
+    }
+
     @Test
     void getList() {
-        Storage storage = new Storage();
         final String key = "myList";
         final List<String> expected = List.of("1", "2", "3", "4", "5");
         storage.putList(key, expected);
@@ -21,7 +27,6 @@ class StorageTest {
 
     @Test
     void getListWithIndex() {
-        Storage storage = new Storage();
         final String key = "myList";
         final List<String> elements = List.of("1", "2", "3", "4", "5");
         storage.putList(key, elements);

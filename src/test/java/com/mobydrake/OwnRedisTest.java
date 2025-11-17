@@ -119,7 +119,7 @@ public class OwnRedisTest {
     @Test
     public void whenLRANGEWhenListNotExistThenEmpty() {
         final String listName = "myList";
-        RespValue.ArrayResp expected = new RespValue.ArrayResp(List.of());
+        RespValue.ArrayResp expected = new RespValue.ArrayResp();
         RespValue actual = executeLrange(listName, 0, 2);
         assertThat(actual).isEqualTo(expected);
     }
@@ -131,10 +131,7 @@ public class OwnRedisTest {
         final RespValue expectedElementCount = new RespValue.IntResp(elements.size());
         executePush(listName, elements);
 
-        List<RespValue> respValues = elements.subList(2, elements.size()).stream()
-                .map(RespValue.BulkStringResp::new)
-                .collect(Collectors.toUnmodifiableList());
-        RespValue.ArrayResp expected = new RespValue.ArrayResp(respValues);
+        RespValue.ArrayResp expected = new RespValue.ArrayResp("c", "d", "e");
         RespValue actual = executeLrange(listName, 2, -1);
         assertThat(actual).isEqualTo(expected);
     }
@@ -181,6 +178,17 @@ public class OwnRedisTest {
                         }
                 ));
         RespValue.ArrayResp expected = new RespValue.ArrayResp(respValues.stream().toList());
+        RespValue actual = executeLrange(listName, 0, -1);
+        assertThat(actual).isEqualTo(expected);
+    }
+
+    @Test
+    public void whenLPUSHAfterTwoPush() {
+        final String listName = "list";
+        executeLPush(listName, List.of("c"));
+        executeLPush(listName, List.of("b", "a"));
+
+        final RespValue expected = new RespValue.ArrayResp("a", "b", "c");
         RespValue actual = executeLrange(listName, 0, -1);
         assertThat(actual).isEqualTo(expected);
     }

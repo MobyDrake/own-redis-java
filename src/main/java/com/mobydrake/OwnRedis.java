@@ -6,11 +6,8 @@ import com.mobydrake.resp.RespValue;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 public class OwnRedis {
@@ -83,16 +80,7 @@ public class OwnRedis {
                 response = new RespValue.ArrayResp(list);
             }
             case Command.LPUSH(String listName, List<String> inputElements) -> {
-                Deque<String> elements = inputElements.stream()
-                        .collect(Collector.of(
-                                ArrayDeque::new,
-                                ArrayDeque::addFirst,
-                                (accumulator, result) -> {
-                                    result.addAll(accumulator);
-                                    return result;
-                                }
-                        ));
-                int listSize = storage.putList(listName, elements.stream().toList());
+                int listSize = storage.pushList(listName, inputElements);
                 response = new RespValue.IntResp(listSize);
             }
         }

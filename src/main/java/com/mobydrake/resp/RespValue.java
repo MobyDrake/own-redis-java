@@ -1,6 +1,7 @@
 package com.mobydrake.resp;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -39,6 +40,11 @@ public sealed interface RespValue {
     }
 
     record ArrayResp(List<RespValue> value) implements RespValue {
+
+        public ArrayResp(String... elements) {
+            List<RespValue> list = Arrays.stream(elements).map(el -> (RespValue) new BulkStringResp(el)).toList();
+            this(list);
+        }
 
         @Override
         public String convertToRespString() {
