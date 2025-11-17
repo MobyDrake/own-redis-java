@@ -83,6 +83,10 @@ public class OwnRedis {
                 int listSize = storage.pushList(listName, inputElements);
                 response = new RespValue.IntResp(listSize);
             }
+            case Command.LLEN(String listName) -> {
+                int listSize = storage.getList(listName).size();
+                response = new RespValue.IntResp(listSize);
+            }
         }
         return response;
     }

@@ -51,4 +51,6 @@ public sealed interface Command {
 
     record LPUSH(String listName, List<String> inputElements) implements Command {}
 
+    record LLEN(String listName) implements Command {}
+
 }

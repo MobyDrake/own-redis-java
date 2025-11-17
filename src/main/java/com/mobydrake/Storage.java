@@ -72,7 +72,8 @@ public class Storage {
      * @return Unmodifiable list
      */
     public List<String> getList(String listName) {
-        return listByKey.get(listName);
+        LinkedList<String> list = listByKey.get(listName);
+        return list != null ? list : List.of();
     }
 
     public List<String> getList(String listName, int startIndex, int stopIndex) {

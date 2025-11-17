@@ -11,6 +11,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
@@ -190,6 +191,30 @@ public class OwnRedisTest {
 
         final RespValue expected = new RespValue.ArrayResp("a", "b", "c");
         RespValue actual = executeLrange(listName, 0, -1);
+        assertThat(actual).isEqualTo(expected);
+    }
+
+    @Test
+    public void whenLLENThenListSize() {
+        final String listName = "list";
+        List<String> list = IntStream.rangeClosed('a', 'd')
+                .mapToObj(Character::toChars)
+                .map(String::valueOf)
+                .toList();
+        executePush(listName, list);
+
+        final String inputData = "LLEN " + listName;
+        RespValue expected = new RespValue.IntResp(list.size());
+        RespValue actual = redis.execute(inputData);
+        assertThat(actual).isEqualTo(expected);
+    }
+
+    @Test
+    public void whenLLENWhenListNotExistThenListSize() {
+        final String listName = "list";
+        final String inputData = "LLEN " + listName;
+        RespValue expected = new RespValue.IntResp(0);
+        RespValue actual = redis.execute(inputData);
         assertThat(actual).isEqualTo(expected);
     }
 

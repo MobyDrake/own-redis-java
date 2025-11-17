@@ -22,34 +22,23 @@ public class CommandParser {
     }
 
     private Command getCommand(CommandType type, List<String> args) {
-        Command command;
-        switch (type) {
-            case PING -> command = new Command.PING();
-            case ECHO -> {
-                command = args.size() != 1
-                        ? new Command.ERR("Syntax error: incorrect args count")
-                        : new Command.ECHO(args.getFirst());
-            }
-            case SET -> {
-                command = getSetCommand(args);
-            }
-            case GET -> {
-                command = args.size() != 1
-                        ? new Command.ERR("Syntax error: incorrect args count")
-                        : new Command.GET(args.getFirst());
-            }
-            case RPUSH -> {
-                command = getRpushCommand(args);
-            }
-            case LRANGE -> {
-                command = getLrangeCommand(args);
-            }
-            case LPUSH -> {
-                command = getLpushCommand(args);
-            }
-            default -> command = new Command.ERR("Unsupported command");
-        }
-        return command;
+        return switch (type) {
+            case PING -> new Command.PING();
+            case ECHO -> args.size() != 1
+                    ? new Command.ERR("Syntax error: incorrect args count")
+                    : new Command.ECHO(args.getFirst());
+            case SET -> getSetCommand(args);
+            case GET -> args.size() != 1
+                    ? new Command.ERR("Syntax error: incorrect args count")
+                    : new Command.GET(args.getFirst());
+            case RPUSH -> getRpushCommand(args);
+            case LRANGE -> getLrangeCommand(args);
+            case LPUSH -> getLpushCommand(args);
+            case LLEN -> args.size() != 1
+                    ? new Command.ERR("Syntax error: incorrect args count")
+                    : new Command.LLEN(args.getFirst());
+            case null -> new Command.ERR("Unsupported command");
+        };
     }
 
     private Command getLpushCommand(List<String> args) {
@@ -141,7 +130,8 @@ public class CommandParser {
         GET,
         RPUSH,
         LRANGE,
-        LPUSH;
+        LPUSH,
+        LLEN;
 
         static Optional<CommandType> getByName(String name) {
             String str = name.toUpperCase();
