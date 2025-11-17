@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
 public class CommandParser {
 
@@ -23,21 +24,16 @@ public class CommandParser {
 
     private Command getCommand(CommandType type, List<String> args) {
         return switch (type) {
+            case null -> new Command.ERR("Unsupported command");
             case PING -> new Command.PING();
-            case ECHO -> args.size() != 1
-                    ? new Command.ERR("Syntax error: incorrect args count")
-                    : new Command.ECHO(args.getFirst());
+            case ECHO -> getOneArgCommandOrErr(args, Command.ECHO::new);
             case SET -> getSetCommand(args);
-            case GET -> args.size() != 1
-                    ? new Command.ERR("Syntax error: incorrect args count")
-                    : new Command.GET(args.getFirst());
+            case GET -> getOneArgCommandOrErr(args, Command.GET::new);
             case RPUSH -> getRpushCommand(args);
             case LRANGE -> getLrangeCommand(args);
             case LPUSH -> getLpushCommand(args);
-            case LLEN -> args.size() != 1
-                    ? new Command.ERR("Syntax error: incorrect args count")
-                    : new Command.LLEN(args.getFirst());
-            case null -> new Command.ERR("Unsupported command");
+            case LLEN -> getOneArgCommandOrErr(args, Command.LLEN::new);
+            case LPOP -> getOneArgCommandOrErr(args, Command.LPOP::new);
         };
     }
 
@@ -123,6 +119,12 @@ public class CommandParser {
         return result;
     }
 
+    private Command getOneArgCommandOrErr(final List<String> args, final Function<String, Command> function) {
+        return args.size() != 1
+                ? new Command.ERR("Syntax error: incorrect args count")
+                : function.apply(args.getFirst());
+    }
+
     enum CommandType {
         PING,
         ECHO,
@@ -131,7 +133,8 @@ public class CommandParser {
         RPUSH,
         LRANGE,
         LPUSH,
-        LLEN;
+        LLEN,
+        LPOP;
 
         static Optional<CommandType> getByName(String name) {
             String str = name.toUpperCase();

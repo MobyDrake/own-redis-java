@@ -218,6 +218,30 @@ public class OwnRedisTest {
         assertThat(actual).isEqualTo(expected);
     }
 
+    @Test
+    public void whenLPOPThenValue() {
+        final String listName = "myList";
+        final List<String> elements = List.of("a", "b", "c");
+        executePush(listName, elements);
+
+        final String inputData = "LPOP " + listName;
+        RespValue expected = new RespValue.BulkStringResp(elements.getFirst());
+        RespValue actual = redis.execute(inputData);
+        assertThat(actual).isEqualTo(expected);
+
+        expected = new RespValue.ArrayResp(elements.subList(1, elements.size()).toArray(new String[0]));
+        actual = executeLrange(listName, 0, -1);
+        assertThat(actual).isEqualTo(expected);
+    }
+
+    @Test
+    public void whenLPOPWhenListNotExistThenValue() {
+        final String inputData = "LPOP missingList";
+        RespValue expected = new RespValue.BulkStringResp(null);
+        RespValue actual = redis.execute(inputData);
+        assertThat(actual).isEqualTo(expected);
+    }
+
     private void assertExecute(final String inputData, RespValue expected) {
         RespValue actual = redis.execute(inputData);
         assertThat(actual).isEqualTo(expected);

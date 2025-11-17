@@ -87,6 +87,10 @@ public class OwnRedis {
                 int listSize = storage.getList(listName).size();
                 response = new RespValue.IntResp(listSize);
             }
+            case Command.LPOP(String listName) -> {
+                String value = storage.pop(listName);
+                response = new RespValue.BulkStringResp(value);
+            }
         }
         return response;
     }

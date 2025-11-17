@@ -91,6 +91,13 @@ public class Storage {
                 .collect(Collectors.toList());
     }
 
+    public String pop(String listName) {
+        Deque<String> list = listByKey.get(listName);
+        return list == null || list.isEmpty()
+                ? null
+                : list.pop();
+    }
+
     private int getIndex(int index, int listSize) {
         int resultIndex;
         if (Math.abs(index) > listSize) {
