@@ -3,11 +3,8 @@ package com.mobydrake;
 import com.mobydrake.command.CommandParser;
 import com.mobydrake.resp.RespValue;
 
-import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -23,24 +20,10 @@ public class OwnRedis {
     private final Storage storage = new Storage();
     private final CommandParser commandParser = new CommandParser();
 
-    public void handledClient(Socket clientSocket) {
-        try (clientSocket;
-             BufferedReader input = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-             DataOutputStream output = new DataOutputStream(clientSocket.getOutputStream())) {
-
-            System.out.println("start read command");
-            final String inputLine = input.readLine();
-            Command command = commandParser.parseCommand(inputLine);
-            RespValue response = executeCommand(command);
-            output.write(response.covertToRespBytes());
-        } catch (IOException e) {
-            System.out.println("IOException: " + e.getMessage());
-        } catch (Exception e) {
-            System.out.println("Exception: " + e.getMessage());
-            throw e;
-        } finally {
-            System.out.println("Client disconnected");
-        }
+    public RespValue execute(String inputLine) {
+        Command command = commandParser.parseCommand(inputLine);
+        RespValue response = executeCommand(command);
+        return response;
     }
 
     private void sendError(DataOutputStream output) {
@@ -115,5 +98,4 @@ public class OwnRedis {
         }
         return response;
     }
-
 }
