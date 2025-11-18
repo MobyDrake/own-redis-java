@@ -53,6 +53,6 @@ public sealed interface Command {
 
     record LLEN(String listName) implements Command {}
 
-    record LPOP(String listName) implements Command {}
+    record LPOP(String listName, int numberElements) implements Command {}
 
 }

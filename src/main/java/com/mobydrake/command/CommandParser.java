@@ -33,8 +33,24 @@ public class CommandParser {
             case LRANGE -> getLrangeCommand(args);
             case LPUSH -> getLpushCommand(args);
             case LLEN -> getOneArgCommandOrErr(args, Command.LLEN::new);
-            case LPOP -> getOneArgCommandOrErr(args, Command.LPOP::new);
+            case LPOP -> getLpopCommand(args);
         };
+    }
+
+    private Command getLpopCommand(List<String> args) {
+        if (args.isEmpty() || args.size() > 2) {
+            return new Command.ERR("Syntax error: incorrect args count");
+        }
+        String listName = args.getFirst();
+        int countElement = 1;
+        if (args.size() == 2) {
+            try {
+                countElement = Integer.parseInt(args.getLast());
+            } catch (NumberFormatException e) {
+                return new Command.ERR("Syntax error: second arg must be the number");
+            }
+        }
+        return new Command.LPOP(listName, countElement);
     }
 
     private Command getLpushCommand(List<String> args) {

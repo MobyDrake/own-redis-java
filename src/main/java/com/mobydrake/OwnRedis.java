@@ -6,9 +6,12 @@ import com.mobydrake.resp.RespValue;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collector;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class OwnRedis {
 
@@ -87,9 +90,17 @@ public class OwnRedis {
                 int listSize = storage.getList(listName).size();
                 response = new RespValue.IntResp(listSize);
             }
-            case Command.LPOP(String listName) -> {
-                String value = storage.pop(listName);
-                response = new RespValue.BulkStringResp(value);
+            case Command.LPOP(String listName, int number) -> {
+                if (number > 1) {
+                    List<RespValue> list = IntStream.rangeClosed(1, number)
+                            .mapToObj(_ -> storage.pop(listName))
+                            .map(RespValue.BulkStringResp::new)
+                            .collect(Collectors.toList());
+                    response = new RespValue.ArrayResp(list);
+                } else {
+                    String value = storage.pop(listName);
+                    response = new RespValue.BulkStringResp(value);
+                }
             }
         }
         return response;
